@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>تشغيل الموقع من Google Drive</title>
+  <style>
+    body {
+      font-family: "Segoe UI", sans-serif;
+      text-align: center;
+      background: #f7f7f7;
+      padding: 20px;
+    }
+    h2 {
+      color: #333;
+    }
+    #status {
+      color: #666;
+      margin-top: 10px;
+    }
+    iframe {
+      width: 100%;
+      height: 90vh;
+      border: none;
+      margin-top: 20px;
+      background: white;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    .loader {
+      border: 4px solid #eee;
+      border-top: 4px solid #0078D7;
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      animation: spin 1s linear infinite;
+      display: inline-block;
+      margin-top: 15px;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <h2>🚀 جاري تحميل موقعك من Google Drive...</h2>
+  <div id="status">الرجاء الانتظار قليلاً...</div>
+  <div class="loader"></div>
+  <iframe id="viewer"></iframe>
+
+  <script>
+    // 🔧 الإعدادات
+    const FILE_ID = "1sRNH8SuDz4tYI3cRUdIImfFYj7X0_BaW"; // ← ضع هنا معرف ملف HTML من Google Drive
+    const API_KEY = "AIzaSyBprKKNcx4NZMRcNYR7n8S8Uh1H-xd7Ids";   // ← ضع هنا مفتاح Google API الخاص بك
+
+    const FILE_URL = `https://www.googleapis.com/drive/v3/files/${FILE_ID}?alt=media&key=${API_KEY}`;
+
+    const iframe = document.getElementById("viewer");
+    const statusDiv = document.getElementById("status");
+
+    fetch(FILE_URL)
+      .then(response => {
+        if (!response.ok) throw new Error("لم يتم تحميل الملف. تأكد من صلاحيات الوصول.");
+        return response.text();
+      })
+      .then(htmlContent => {
+        const blob = new Blob([htmlContent], { type: "text/html" });
+        const blobUrl = URL.createObjectURL(blob);
+        iframe.src = blobUrl;
+        statusDiv.innerText = "✅ تم تحميل الموقع بنجاح";
+        document.querySelector(".loader").style.display = "none";
+      })
+      .catch(error => {
+        console.error("خطأ:", error);
+        document.querySelector(".loader").style.display = "none";
+        statusDiv.innerHTML = "❌ فشل تحميل الموقع من Google Drive.<br>" +
+                              "تحقق من أن الملف عام ومفتاح API صالح.";
+      });
+  </script>
+</body>
+</html>
